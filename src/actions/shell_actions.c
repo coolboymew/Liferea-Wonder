@@ -53,6 +53,7 @@
 #include "ui/search_dialog.h"
 #include "ui/ui_common.h"
 #include "webkit/liferea_web_view.h"
+#include "webkit/page_browser.h"
 
 static void
 do_menu_update (Node *node)
@@ -74,6 +75,12 @@ static void
 on_cookies_activate (GSimpleAction *action, GVariant *parameter, gpointer user_data)
 {
 	cookie_editor_open (NULL);
+}
+
+static void
+on_clear_site_cache_activate (GSimpleAction *action, GVariant *parameter, gpointer user_data)
+{
+	page_browser_clear_cache (NULL);
 }
 
 static void
@@ -292,6 +299,7 @@ static const GActionEntry gaction_entries[] = {
 	{"show-update-monitor", on_menu_show_update_monitor, NULL, NULL, NULL},
 	{"show-preferences", on_prefbtn_clicked, NULL, NULL, NULL},
 	{"show-cookies", on_cookies_activate, NULL, NULL, NULL},
+	{"clear-site-cache", on_clear_site_cache_activate, NULL, NULL, NULL},
 	{"show-entry-filters", on_entry_filters_activate, NULL, NULL, NULL},
 	{"new-page-feed", on_new_page_feed_activate, NULL, NULL, NULL},
 	{"search-feeds", on_searchbtn_clicked, NULL, NULL, NULL},

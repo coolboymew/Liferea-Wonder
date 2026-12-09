@@ -3,7 +3,7 @@
 Liferea-Wonder is a modified version of [Liferea](https://github.com/lwindolf/liferea),
 based on upstream Liferea 2.0.3 (git commit `8c5ab3b4`). As the GNU General
 Public License asks, this lists every file added, changed, renamed or
-removed compared to that version. All changes were made in November 2026;
+removed compared to that version. All changes were made in November and December 2026;
 README.md ("About this fork") describes what they do.
 
 ## Added (32)

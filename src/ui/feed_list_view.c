@@ -748,6 +748,8 @@ feed_list_view_popup_menu (Node *node)
 		g_menu_append (section, node->subscription->siteCheckNeeded?_("Pass Site _Check... (needed)"):_("Pass Site _Check..."), "app.node-pass-site-check");
 	if (validSelection && node->subscription && (node->subscription->updateOptions->useBrowser || node->subscription->updateOptions->keepCookies))
 		g_menu_append (section, _("Edit C_ookies..."), "app.node-edit-cookies");
+	if (validSelection && node->subscription && node->subscription->updateOptions->useBrowser)
+		g_menu_append (section, _("Clear Site Cac_he"), "app.node-clear-site-cache");
 
 	if (IS_VFOLDER (node)) {
 		g_menu_append_section (menu_model, NULL, G_MENU_MODEL (section));

@@ -234,9 +234,9 @@ on_pass_site_check (GSimpleAction *action, GVariant *parameter, gpointer user_da
 	node_pass_site_check (feedlist_get_selected ());
 }
 
-/* the cookie editor showing the feed's site ("www.example.com" -> "example.com") */
-static void
-on_edit_cookies (GSimpleAction *action, GVariant *parameter, gpointer user_data)
+/* the selected feed's site ("www.example.com" -> "example.com"), NULL if none */
+static gchar *
+node_actions_selected_site (void)
 {
 	Node			*node = feedlist_get_selected ();
 	g_autoptr(GUri)		uri = NULL;
@@ -248,7 +248,26 @@ on_edit_cookies (GSimpleAction *action, GVariant *parameter, gpointer user_data)
 		host = g_uri_get_host (uri);
 	if (host && g_str_has_prefix (host, "www."))
 		host += 4;
-	cookie_editor_open (host);
+	return g_strdup (host);
+}
+
+/* the cookie editor showing the feed's site */
+static void
+on_edit_cookies (GSimpleAction *action, GVariant *parameter, gpointer user_data)
+{
+	g_autofree gchar *site = node_actions_selected_site ();
+
+	cookie_editor_open (site);
+}
+
+/* drops the browser's saved copies of the feed's site (stuck-loading pages) */
+static void
+on_clear_site_cache (GSimpleAction *action, GVariant *parameter, gpointer user_data)
+{
+	g_autofree gchar *site = node_actions_selected_site ();
+
+	if (site)
+		page_browser_clear_cache (site);
 }
 
 static void
@@ -407,6 +426,7 @@ static const GActionEntry gaction_entries[] = {
 	{"node-edit-page-feed", on_edit_page_feed, NULL, NULL, NULL},
 	{"node-pass-site-check", on_pass_site_check, NULL, NULL, NULL},
 	{"node-edit-cookies", on_edit_cookies, NULL, NULL, NULL},
+	{"node-clear-site-cache", on_clear_site_cache, NULL, NULL, NULL},
 	{"node-delete", on_delete, NULL, NULL, NULL},
 	{"node-convert-to-local", ui_popup_add_convert_to_local, NULL, NULL, NULL},
 	{"node-update", on_menu_update, NULL, NULL, NULL},

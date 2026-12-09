@@ -113,4 +113,19 @@ WebKitCookieManager * page_browser_get_cookie_manager (void);
  */
 void page_browser_offer_page (const gchar *url, const gchar *html);
 
+/**
+ * page_browser_clear_cache: (skip)
+ * @site: (nullable):	site whose saved copies to drop (e.g. "example.com",
+ *			subdomains included), %NULL for all sites
+ *
+ * Drops the copies of pages, scripts and pictures the browser loading
+ * session keeps (disk, memory and the sites' own Cache API storage), so
+ * the next load gets everything fresh. Cookies and other site storage
+ * stay. Needed when a site changed its scripts and the kept old ones
+ * leave its page stuck loading. With @site, the memory cache is still
+ * emptied for all sites (WebKit does not list it per site). Shows a toast
+ * when done.
+ */
+void page_browser_clear_cache (const gchar *site);
+
 #endif

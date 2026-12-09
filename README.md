@@ -21,6 +21,7 @@ similar to a desktop mail/news client, with an embedded web browser.
 - **Pick an Item, then say what's what:** point at one entry (a shop tile, a video), the arrow keys make the outlined block bigger or smaller, a box tells how many like it are on the page. After the click a panel shows what the title, text, price and picture would read; *Choose* and click the right part of the item instead, or *None*. Works with pages made of web components (custom elements, shadow DOM), like many video and shop sites.
 - **Site check alerts:** a padlock frame in the tray icon's colour cycle and *Pass Site Check: feed* entries in the tray menu while feeds wait for a check, and optionally a KDE Connect phone message (both in Preferences, *Feeds*).
 - **Cookie editor:** main menu *Cookies...* or right-click a feed, *Edit Cookies...*: see the cookies sites gave, change a value or keep a cookie until 2099 (e.g. an age check), add or delete cookies.
+- **Clear Site Cache:** main menu or right-click a feed: drops the built-in browser's saved copies of pages and scripts, for a site stuck on its loading animation after it changed. Cookies stay.
 - **Prices for web page feeds:** give a *Price* selector (or let *Detect* / *Pick an Item* find it) and the item list shows a price column. When an item's price changes, its entry is updated: new price, a "Price changes" history in its text, the date of the change, and it is unread again (so tray colours and phone messages fire too).
 - **Better feed discovery:** finds feeds that sites only link as ordinary links, then tries common feed addresses.
 - **Name box in New Feed:** filled in automatically and kept after the first update.
@@ -394,6 +395,12 @@ schema `io.github.coolboymew.LifereaWonder`, and the folders listed above.
   (*Until 2099* for age or language checks, empty: until Liferea-Wonder
   quits), or delete it; *+* adds one to either store. The site's other
   cookie settings (secure, same-site) are kept.
+- **Clear Site Cache.** Main menu *Clear Site Cache* (all sites), or
+  right-click a feed loaded with the browser, *Clear Site Cache* (that
+  feed's site). Drops the copies of pages, scripts and pictures the
+  built-in browser keeps, so the next load gets everything fresh. Cookies
+  and logins stay. For a site that changed its scripts and now stays on its
+  loading animation in Liferea-Wonder while a normal browser shows it.
 - **Lighter page loads.** Page feeds loaded with the built-in browser run
   without graphics card acceleration, WebGL or sound when loading in the
   background; their visible window keeps WebGL and web audio (some site

@@ -156,6 +156,103 @@ page_browser_get_cookie_manager (void)
 	return webkit_network_session_get_cookie_manager (page_browser_get_session ());
 }
 
+#define PAGE_BROWSER_CACHE_TYPES (WEBKIT_WEBSITE_DATA_DISK_CACHE | WEBKIT_WEBSITE_DATA_MEMORY_CACHE | WEBKIT_WEBSITE_DATA_DOM_CACHE)
+
+static void
+page_browser_cache_cleared (GObject *source, GAsyncResult *res, gpointer user_data)
+{
+	g_autofree gchar	*site = user_data;
+	g_autoptr(GError)	error = NULL;
+	gboolean		ok;
+
+	if (site)
+		ok = webkit_website_data_manager_remove_finish (WEBKIT_WEBSITE_DATA_MANAGER (source), res, &error);
+	else
+		ok = webkit_website_data_manager_clear_finish (WEBKIT_WEBSITE_DATA_MANAGER (source), res, &error);
+
+	if (!ok) {
+		g_warning ("page browser: clearing the site cache failed: %s", error?error->message:"?");
+		liferea_shell_toast (_("Could not clear the site cache: %s"), error?error->message:"?");
+		return;
+	}
+	debug (DEBUG_UPDATE, "page browser: site cache cleared (%s)", site?site:"all sites");
+	if (site)
+		liferea_shell_toast (_("Site cache of %s cleared"), site);
+	else
+		liferea_shell_toast (_("Site cache cleared"));
+}
+
+/* does WebKit's data entry @name ("example.com", "www.example.com") belong to @site? */
+static gboolean
+page_browser_site_matches (const gchar *name, const gchar *site)
+{
+	gsize nl, sl;
+
+	if (!name || !site)
+		return FALSE;
+	if (g_ascii_strcasecmp (name, site) == 0)
+		return TRUE;
+	nl = strlen (name);
+	sl = strlen (site);
+	if (nl > sl && name[nl - sl - 1] == '.' && g_ascii_strcasecmp (name + nl - sl, site) == 0)
+		return TRUE;	/* www.site */
+	if (sl > nl && site[sl - nl - 1] == '.' && g_ascii_strcasecmp (site + sl - nl, name) == 0)
+		return TRUE;	/* entry kept under the registrable domain */
+	return FALSE;
+}
+
+static void
+page_browser_cache_fetched (GObject *source, GAsyncResult *res, gpointer user_data)
+{
+	WebKitWebsiteDataManager	*manager = WEBKIT_WEBSITE_DATA_MANAGER (source);
+	gchar				*site = user_data;
+	g_autoptr(GError)		error = NULL;
+	GList				*all, *iter, *matching = NULL;
+
+	all = webkit_website_data_manager_fetch_finish (manager, res, &error);
+	if (error) {
+		liferea_shell_toast (_("Could not clear the site cache: %s"), error->message);
+		g_free (site);
+		return;
+	}
+	for (iter = all; iter; iter = iter->next) {
+		const gchar *name = webkit_website_data_get_name (iter->data);
+		gboolean match = page_browser_site_matches (name, site);
+
+		debug (DEBUG_UPDATE, "page browser: cache of %s (types %x)%s", name,
+		       webkit_website_data_get_types (iter->data), match?" -> clearing":"");
+		if (match)
+			matching = g_list_prepend (matching, iter->data);
+	}
+
+	if (matching)
+		webkit_website_data_manager_remove (manager, PAGE_BROWSER_CACHE_TYPES, matching, NULL,
+		                                    page_browser_cache_cleared, site);
+	else {
+		liferea_shell_toast (_("No saved copies of %s to clear"), site);
+		g_free (site);
+	}
+	g_list_free (matching);
+	g_list_free_full (all, (GDestroyNotify) webkit_website_data_unref);
+}
+
+void
+page_browser_clear_cache (const gchar *site)
+{
+	WebKitWebsiteDataManager *manager = webkit_network_session_get_website_data_manager (page_browser_get_session ());
+
+	if (site && *site) {
+		/* the memory cache is not listed per site (fetch only gives disk
+		   entries), and a stale script kept there still breaks the next
+		   load: empty it for all sites, it refills in seconds */
+		webkit_website_data_manager_clear (manager, WEBKIT_WEBSITE_DATA_MEMORY_CACHE, 0, NULL, NULL, NULL);
+		webkit_website_data_manager_fetch (manager, PAGE_BROWSER_CACHE_TYPES, NULL,
+		                                   page_browser_cache_fetched, g_strdup (site));
+	} else
+		webkit_website_data_manager_clear (manager, PAGE_BROWSER_CACHE_TYPES, 0, NULL,
+		                                   page_browser_cache_cleared, NULL);
+}
+
 static WebKitWebView *
 page_browser_view_new (void)
 {
